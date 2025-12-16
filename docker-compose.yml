@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  app:
+    image: php:8.3-apache # Imagen que de php con apache integrado
+    container_name: mi-app-web # Nombre del contenedor 
+    ports: # Puertos a mapear al puerto interno 80 del contenedor
+    - "8080:80"
+    volumes: # volumen de montaje de codigo que guarda los datos y muestra el servicio sin necesidad de reiniciarlo
+    - ./app:/var/www/html
+    depends_on:
+    - database # prioriza que docker inicie antes el servicio de database antes que el servicio app 
+    restart: always #
+  database:
+    image: mysql:8.0 #Imagen para el servicio de una base de datos
+    container_name: mi-db-mysql # nombre del contenedor de la base de datos"
+    environment:
+      MYSQL_ROOT_PASSWORD: password_root_segura 
+      MYSQL_DATABASE: proyecto_emv 
+      MYSQL_USER: user_emv 
+      MYSQL_PASSWORD: password_emv 
+    volumes:
+      - dbdata:/var/lib/mysql # volumen de persistencia que salva los datos despues de cada reinicio.
+    restart: unless-stopped # el contenedor se reinicia si el usuario lo ha detenido
+
+volumes:
+  dbdata:
+    driver: local #Especifica dónde y cómo se almacenarán físicamente los datos.
